@@ -45,7 +45,7 @@ tar -xzf model.tar.gz -C src/model/checkpoints/
 rm model.tar.gz
 
 # ¡Listo para usar!
-python -c "from src.model.utils import load_model; print('✅ Modelo cargado!')"
+python -c "from src.model.utils import cargar_modelo; print('Modelo cargado!')"
 ```
 
 ---

@@ -248,75 +248,75 @@ builder = StockDatasetBuilder()  # feature_columns=None
 
 - Historial de precios
 - Distribuciones de retornos diarios/forward
-- Rolling volatility
-- Label distribution (bar chart)
-- Cumulative returns
-- Volume trends
-- Macro indicators vs price (6 plots)
-- Quarterly fundamentals vs price (6 plots)
+- Volatilidad rolling
+- Distribución de etiquetas (gráfico de barras)
+- Retornos acumulativos
+- Tendencias de volumen
+- Indicadores macro vs precio (6 gráficos)
+- Fundamentales trimestrales vs precio (6 gráficos)
 
 ---
 
-### 5. `pipeline.py` - Complete Preprocessing Orchestration
+### 5. `pipeline.py` - Orquestación Completa de Preprocesamiento
 
-**Purpose:** End-to-end preprocessing automation in a single function
+**Propósito:** Automatización de preprocesamiento end-to-end en una sola función
 
-**Function:**
+**Función:**
 
-- `run_preprocessing()` - Executes all preprocessing steps sequentially
+- `ejecutar_preprocesamiento()` - Ejecuta todos los pasos de preprocesamiento secuencialmente
 
-**Configuration:**
+**Configuración:**
 
 ```python
-X, y = run_preprocessing(
+X, y = ejecutar_preprocesamiento(
     target_ticker="MSFT",
-    sequence_length=60,    # Days of historical data
-    horizon=10,            # Days ahead to predict
-    return_bins=[...],     # Custom return bins
-    skip_excel_parsing=True,  # Skip if CSVs already exist
-    analyze_features=False    # Skip feature frequency analysis
+    sequence_length=60,    # Días de datos históricos
+    horizon=10,            # Días adelante a predecir
+    return_bins=[...],     # Bins de retorno personalizados
+    skip_excel_parsing=True,  # Omitir si los CSVs ya existen
+    analyze_features=False    # Omitir análisis de frecuencia de features
 )
 ```
 
-**Simple execution:**
+**Ejecución simple:**
 
 ```bash
 uv run python -m src.preprocessing.pipeline
 ```
 
-The pipeline automatically:
+El pipeline automáticamente:
 
-1. Parses Excel files (if needed)
-2. Combines CSVs with feature prefixes
-3. Analyzes feature frequencies (optional)
-4. Builds time series sequences
-5. Generates 19 analysis plots
-6. Saves dataset as `.npy` files
+1. Parsea archivos Excel (si es necesario)
+2. Combina CSVs con prefijos de features
+3. Analiza frecuencias de features (opcional)
+4. Construye secuencias de series de tiempo
+5. Genera 19 gráficos de análisis
+6. Guarda dataset como archivos `.npy`
 
 ---
 
-## Dataset Specifications
+## Especificaciones del Dataset
 
-**Input (X):**
+**Entrada (X):**
 
-- Shape: `(# trading day samples, # hist. sequences, # features)`
-- N training day samples
-- N-day historical sequences
-- N features (prices, technical indicators, macro factors, fundamentals)
+- Forma: `(# muestras de días de trading, # secuencias hist., # features)`
+- N muestras de días de entrenamiento
+- Secuencias históricas de N días
+- N features (precios, indicadores técnicos, factores macro, fundamentales)
 
-**Output (y):**
+**Salida (y):**
 
-- Shape: `(# N-day historical sequences, # one hot encoded label)`
-- One-hot encoded labels
-- N return bins:
+- Forma: `(# secuencias históricas de N días, # etiqueta codificada one-hot)`
+- Etiquetas codificadas one-hot
+- N bins de retorno:
 
-**Features include:**
+**Los features incluyen:**
 
-- Stock prices (MSFT, AAPL, GOOG, AMZN, NVDA, IBM, QQQ, SPY)
-- Technical indicators (returns, momentum, volatility, moving averages)
-- Macroeconomic indicators (VIX, unemployment, GDP, inflation, Fed rates, DXY)
-- Quarterly fundamentals (revenue, EPS, EBITDA, cash flow, margins)
-- Time features (day of week, month, quarter)
+- Precios de acciones (MSFT, AAPL, GOOG, AMZN, NVDA, IBM, QQQ, SPY)
+- Indicadores técnicos (retornos, momentum, volatilidad, medias móviles)
+- Indicadores macroeconómicos (VIX, desempleo, GDP, inflación, tasas Fed, DXY)
+- Fundamentales trimestrales (ingresos, EPS, EBITDA, flujo de caja, márgenes)
+- Features de tiempo (día de la semana, mes, trimestre)
 
 ---
 
@@ -326,106 +326,101 @@ The pipeline automatically:
 
 > **NO HACER COMMIT DE CHECKPOINTS DEL MODELO:** Los archivos del modelo son grandes (~88 MB) y estan excluidos de Git. Siempre usa GitHub Releases para compartir modelos entrenados.
 
-### CNN-BiLSTM Architecture
+### Arquitectura CNN-BiLSTM
 
-The model implements a hybrid deep learning architecture:
+El modelo implementa una arquitectura híbrida de deep learning:
 
-**Architecture:**
+**Arquitectura:**
 
-1. **CNN Layers (2x)**: Extract temporal patterns from sequences
-   - 32 filters → 64 filters
+1. **Capas CNN (2x)**: Extraer patrones temporales de secuencias
+   - 32 filtros → 64 filtros
    - BatchNormalization + ReLU + Dropout (0.2)
-2. **BiLSTM Layer**: Capture bidirectional temporal dependencies
-   - 64 hidden units per direction (128 total)
+2. **Capa BiLSTM**: Capturar dependencias temporales bidireccionales
+   - 64 unidades ocultas por dirección (128 total)
    - Dropout (0.2)
-3. **Attention Mechanism**: Focus on important time steps
-4. **Dense Layers**: Classification head
-   - 64 units → 2 classes (sigmoid for binary classification)
+3. **Mecanismo de Atención**: Enfocarse en pasos de tiempo importantes
+4. **Capas Dense**: Cabeza de clasificación
+   - 64 unidades → 2 clases (sigmoid para clasificación binaria)
 
-**Input:** `(batch, 30, 50)` - 30 days of 50 selected features
-**Output:** `(batch, 2)` - Probabilities for Bajista/Alcista
+**Entrada:** `(batch, 30, 50)` - 30 días de 50 features seleccionados
+**Salida:** `(batch, 2)` - Probabilidades para Bajista/Alcista
 
-### Training the Model
+### Entrenar el Modelo
 
 ```bash
-# Train model with default configuration
+# Entrenar modelo con configuración por defecto
 uv run python -m src.model.train
 ```
 
-**Training Features:**
+**Features de Entrenamiento:**
 
-- Automatic train/val/test split (70%/15%/15%)
-- Mixed precision training (FP16)
+- División automática train/val/test (70%/15%/15%)
+- Entrenamiento de precisión mixta (FP16)
 - Early stopping (patience=15)
-- Learning rate scheduling (ReduceLROnPlateau)
+- Programación de learning rate (ReduceLROnPlateau)
 - Gradient clipping
-- TensorBoard logging
-- Checkpointing every 10 epochs
-- Mixed precision training (FP16)
-- Early stopping (patience=15)
-- Learning rate scheduling (ReduceLROnPlateau)
-- Gradient clipping
-- TensorBoard logging
+- Logging de TensorBoard
+- Checkpointing cada 10 épocas
 
-**Outputs:**
+**Salidas:**
 
-- Model checkpoints: `model/checkpoints/`
-- Training logs: `model/logs/`
-- Data splits: `datasets/npy/train_*.npy`, `val_*.npy`, `test_*.npy`
+- Checkpoints del modelo: `model/checkpoints/`
+- Logs de entrenamiento: `model/logs/`
+- Divisiones de datos: `datasets/npy/train_*.npy`, `val_*.npy`, `test_*.npy`
 
-### Monitoring Training
+### Monitorear Entrenamiento
 
-View training progress with TensorBoard:
+Ver progreso de entrenamiento con TensorBoard:
 
 ```bash
 tensorboard --logdir model/logs
 ```
 
-Open http://localhost:6006 to see:
+Abrir http://localhost:6006 para ver:
 
-- Training/validation loss curves
-- Accuracy and F1-score metrics
-- Learning rate schedule
-- Model graph
+- Curvas de pérdida de training/validación
+- Métricas de accuracy y F1-score
+- Programación de learning rate
+- Grafo del modelo
 
-### Model Evaluation
+### Evaluación del Modeloodelo
 
 ```python
-from src.model.utils import load_model, evaluate_model
+from src.model.utils import cargar_modelo, evaluar_modelo
 import numpy as np
 
-# Load trained model
-model = load_model("model/checkpoints/best_model.ckpt")
+# Cargar modelo entrenado
+model = cargar_modelo("model/checkpoints/best_model.ckpt")
 
-# Load test data
+# Cargar datos de test
 X_test = np.load("datasets/npy/test_X.npy")
 y_test = np.load("datasets/npy/test_y.npy")
 
-# Evaluate
-results = evaluate_model(
+# Evaluar
+results = evaluar_modelo(
     model, X_test, y_test,
     save_dir="model/evaluation"
 )
 ```
 
-### Making Predictions
+### Hacer Predicciones
 
 ```python
-from src.model.utils import load_model, predict_sample
+from src.model.utils import cargar_modelo, predecir_muestra
 import numpy as np
 
-# Load model
-model = load_model("model/checkpoints/best_model.ckpt")
+# Cargar modelo
+model = cargar_modelo("model/checkpoints/best_model.ckpt")
 
-# Load local test sample
+# Cargar muestra de test local
 X_local = np.load("datasets/npy/local_test_X.npy")
 
-# Predict
-prediction = predict_sample(model, X_local[0])
+# Predecir
+prediction = predecir_muestra(model, X_local[0])
 
-print(f"Predicted class: {prediction['predicted_class']}")
-print(f"Confidence: {prediction['confidence']:.4f}")
-print(f"Expected return: {prediction['interpretation']}")
+print(f"Clase predicha: {prediction['predicted_class']}")
+print(f"Confianza: {prediction['confidence']:.4f}")
+print(f"Retorno esperado: {prediction['interpretation']}")
 ```
 
 ---
@@ -434,54 +429,54 @@ print(f"Expected return: {prediction['interpretation']}")
 
 **IMPORTANTE PARA CONTRIBUIDORES:**
 
-### Large Files Policy
+### Política de Archivos Grandes
 
-**NO hacer commit de archivos grandes a Git!** Esto mantiene el repositorio ligero y rapido para todos.
+**NO hacer commit de archivos grandes a Git!** Esto mantiene el repositorio ligero y rápido para todos.
 
 **Nunca hacer commit:**
-- Model checkpoints (`*.ckpt`, `*.pth`) - ~88 MB each
-- Dataset files (`*.npy`, `*.csv`) - hundreds of MB
-- Logs and training outputs
-- Anything in `datasets/`, `checkpoints/`, `logs/`
+- Checkpoints del modelo (`*.ckpt`, `*.pth`) - ~88 MB cada uno
+- Archivos de dataset (`*.npy`, `*.csv`) - cientos de MB
+- Logs y outputs de entrenamiento
+- Cualquier cosa en `datasets/`, `checkpoints/`, `logs/`
 
 **En su lugar:**
-- Compartir modelos entrenados via [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+- Compartir modelos entrenados vía [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
 - Usar el script: `./scripts/prepare_release.sh` para empaquetar modelos
 - Mantener el repo < 200 MB (actualmente ~178 MB)
 
 ### Before Creating a PR
 
 ```bash
-# 1. Check repository size
+# 1. Verificar tamaño del repositorio
 du -sh .git
-# Should be < 200 MB. If > 500 MB, you committed large files!
+# Debería ser < 200 MB. Si > 500 MB, commiteaste archivos grandes!
 
-# 2. Verify large files are ignored
+# 2. Verificar que archivos grandes están ignorados
 git check-ignore datasets/ src/model/checkpoints/*.ckpt
-# Should confirm they're ignored
+# Debería confirmar que están ignorados
 
-# 3. Check what you're committing
+# 3. Verificar qué estás commiteando
 git status
-# Make sure no .ckpt, .npy, or dataset files appear!
+# Asegúrate que no aparezcan archivos .ckpt, .npy, o de dataset!
 ```
 
-**See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.**
+**Ver [CONTRIBUTING.md](CONTRIBUTING.md) para guías detalladas.**
 
 ---
 
 ## Desarrollo
 
 ```bash
-# Add new dependency
+# Agregar nueva dependencia
 uv add package_name
 
-# Remove dependency
+# Eliminar dependencia
 uv remove package_name
 
-# Generate requirements.txt
+# Generar requirements.txt
 uv pip freeze > requirements.txt
 
-# Prepare model for release
+# Preparar modelo para release
 ./scripts/prepare_release.sh
 ```
 
@@ -489,15 +484,15 @@ uv pip freeze > requirements.txt
 
 ## Licencia
 
-MIT License - see [LICENSE](LICENSE) file for details.
+Licencia MIT - ver archivo [LICENSE](LICENSE) para detalles.
 
 ---
 
 ## Recursos Adicionales
 
-- **Model Downloads:** [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
-- **Contributing Guidelines:** [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Project Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **Descargas de Modelos:** [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+- **Guías de Contribución:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Changelog del Proyecto:** [CHANGELOG.md](CHANGELOG.md)
 
 ---
 

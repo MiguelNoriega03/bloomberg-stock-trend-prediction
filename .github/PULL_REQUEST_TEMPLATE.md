@@ -1,54 +1,54 @@
-## Description
-<!-- Describe your changes in detail -->
+## Descripción
+<!-- Describe tus cambios en detalle -->
 
-## Type of change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Documentation update
-- [ ] Refactoring
-- [ ] Performance improvement
+## Tipo de cambio
+- [ ] Corrección de bug
+- [ ] Nueva funcionalidad
+- [ ] Actualización de documentación
+- [ ] Refactorización
+- [ ] Mejora de rendimiento
 
 ## Checklist
 
-### ⚠️ IMPORTANT - Large Files
-- [ ] I have NOT committed any large files (checkpoints, datasets, logs)
-- [ ] I verified `.gitignore` excludes: `*.ckpt`, `*.npy`, `datasets/`, `checkpoints/`, `logs/`
-- [ ] If I trained a model, I used GitHub Releases to share it (not Git)
+### IMPORTANTE - Archivos Grandes
+- [ ] NO he commiteado archivos grandes (checkpoints, datasets, logs)
+- [ ] Verifiqué que `.gitignore` excluye: `*.ckpt`, `*.npy`, `datasets/`, `checkpoints/`, `logs/`
+- [ ] Si entrené un modelo, usé GitHub Releases para compartirlo (no Git)
 
-### Code Quality
-- [ ] My code follows the project's style guidelines
-- [ ] I have performed a self-review of my code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] My changes generate no new warnings
+### Calidad de Código
+- [ ] Mi código sigue las guías de estilo del proyecto
+- [ ] Realicé una auto-revisión de mi código
+- [ ] Comenté mi código, particularmente en áreas difíciles de entender
+- [ ] Mis cambios no generan nuevas advertencias
 
 ### Testing
-- [ ] I have tested my changes locally
-- [ ] I have added tests that prove my fix is effective or that my feature works
+- [ ] Probé mis cambios localmente
+- [ ] Agregué tests que prueban que mi corrección es efectiva o que mi funcionalidad funciona
 
-### Documentation
-- [ ] I have updated the README.md if needed
-- [ ] I have updated the CHANGELOG.md if needed
+### Documentación
+- [ ] Actualicé el README.md si fue necesario
+- [ ] Actualicé el CHANGELOG.md si fue necesario
 
-## Branch Size Check
+## Verificación de Tamaño del Branch
 
-Run before creating PR:
+Ejecutar antes de crear PR:
 ```bash
-# Check branch size
+# Verificar tamaño del branch
 du -sh .git
 
-# Should be < 200 MB
-# If larger, you likely committed large files by mistake
+# Debería ser < 200 MB
+# Si es mayor, probablemente commiteaste archivos grandes por error
 ```
 
-## Screenshots (if applicable)
-<!-- Add screenshots here -->
+## Capturas de pantalla (si aplica)
+<!-- Agregar capturas de pantalla aquí -->
 
-## Additional Notes
-<!-- Any additional information -->
+## Notas Adicionales
+<!-- Cualquier información adicional -->
 
 ---
 
-**Remember:** 
-- 🚫 Never commit: `*.ckpt`, `*.npy`, `datasets/`, `logs/`
-- ✅ Share models via: [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
-- 📦 Use script: `./scripts/prepare_release.sh` to prepare model releases
+**Recordar:** 
+- Nunca hacer commit: `*.ckpt`, `*.npy`, `datasets/`, `logs/`
+- Compartir modelos vía: [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+- Usar script: `./scripts/prepare_release.sh` para preparar releases de modelos
