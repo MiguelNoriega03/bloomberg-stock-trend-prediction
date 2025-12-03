@@ -1,4 +1,4 @@
-"""Lightning DataModule for stock prediction."""
+"""Lightning DataModule para prediccion de acciones."""
 
 import numpy as np
 import lightning as L
@@ -10,7 +10,7 @@ from src.model.config import ModelConfig
 
 
 class StockDataModule(L.LightningDataModule):
-    """DataModule for stock prediction with train/val/test/local splits."""
+    """DataModule para prediccion de acciones con divisiones train/val/test/local."""
     
     def __init__(self, config: ModelConfig, pin_memory: bool = False):
         super().__init__()
@@ -18,7 +18,7 @@ class StockDataModule(L.LightningDataModule):
         self.data_dir = config.data_dir
         self.pin_memory = pin_memory
         
-        # Data arrays
+        # Arreglos de datos
         self.X: np.ndarray | None = None
         self.y: np.ndarray | None = None
         
@@ -29,26 +29,26 @@ class StockDataModule(L.LightningDataModule):
         self.local_test_dataset: StockDataset | None = None
         
     def prepare_data(self):
-        """Load and split data into train/val/test/local test sets."""
-        # Load full dataset
+        """Cargar y dividir datos en conjuntos train/val/test/prueba local."""
+        # Cargar dataset completo
         X = np.load(self.data_dir / "msft_10day_prediction_X.npy")
         y = np.load(self.data_dir / "msft_10day_prediction_y.npy")
         
-        print(f"\nDataset loaded: X {X.shape}, y {y.shape}")
+        print(f"\nDataset cargado: X {X.shape}, y {y.shape}")
         
-        # Reserve last samples for local testing
+        # Reservar ultimas muestras para prueba local
         n_local = self.config.local_test_samples
         X_local = X[-n_local:]
         y_local = y[-n_local:]
         X = X[:-n_local]
         y = y[:-n_local]
         
-        # Calculate split indices
+        # Calcular indices de division
         n_samples = len(X)
         n_train = int(n_samples * self.config.train_split)
         n_val = int(n_samples * self.config.val_split)
         
-        # Split data (chronological order preserved)
+        # Dividir datos (preservando orden cronologico)
         X_train = X[:n_train]
         y_train = y[:n_train]
         
@@ -58,13 +58,13 @@ class StockDataModule(L.LightningDataModule):
         X_test = X[n_train + n_val:]
         y_test = y[n_train + n_val:]
         
-        print(f"\nData splits:")
-        print(f"  Train:      {X_train.shape[0]:5d} samples ({X_train.shape[0]/n_samples*100:.1f}%)")
-        print(f"  Validation: {X_val.shape[0]:5d} samples ({X_val.shape[0]/n_samples*100:.1f}%)")
-        print(f"  Test:       {X_test.shape[0]:5d} samples ({X_test.shape[0]/n_samples*100:.1f}%)")
-        print(f"  Local test: {X_local.shape[0]:5d} samples (reserved)\n")
+        print(f"\nDivisiones de datos:")
+        print(f"  Entrenamiento: {X_train.shape[0]:5d} muestras ({X_train.shape[0]/n_samples*100:.1f}%)")
+        print(f"  Validacion:    {X_val.shape[0]:5d} muestras ({X_val.shape[0]/n_samples*100:.1f}%)")
+        print(f"  Prueba:        {X_test.shape[0]:5d} muestras ({X_test.shape[0]/n_samples*100:.1f}%)")
+        print(f"  Prueba local:  {X_local.shape[0]:5d} muestras (reservadas)\n")
         
-        # Save splits to disk
+        # Guardar divisiones en disco
         np.save(self.data_dir / "train_X.npy", X_train)
         np.save(self.data_dir / "train_y.npy", y_train)
         np.save(self.data_dir / "val_X.npy", X_val)
@@ -74,10 +74,10 @@ class StockDataModule(L.LightningDataModule):
         np.save(self.data_dir / "local_test_X.npy", X_local)
         np.save(self.data_dir / "local_test_y.npy", y_local)
         
-        print(f"Splits saved to {self.data_dir}/\n")
+        print(f"Divisiones guardadas en {self.data_dir}/\n")
         
     def setup(self, stage: str | None = None):
-        """Create datasets for each split."""
+        """Crear datasets para cada division."""
         if stage == "fit" or stage is None:
             X_train = np.load(self.data_dir / "train_X.npy")
             y_train = np.load(self.data_dir / "train_y.npy")
@@ -98,7 +98,7 @@ class StockDataModule(L.LightningDataModule):
             self.local_test_dataset = StockDataset(X_local, y_local)
     
     def train_dataloader(self) -> DataLoader:
-        # Use 4 workers for CUDA, 0 for MPS/CPU
+        # Usar 4 workers para CUDA, 0 para MPS/CPU
         num_workers = 4 if self.pin_memory else 0
         
         return DataLoader(

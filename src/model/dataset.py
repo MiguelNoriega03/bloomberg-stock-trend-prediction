@@ -1,4 +1,4 @@
-"""PyTorch Dataset for stock prediction."""
+"""Dataset de PyTorch para prediccion de acciones."""
 
 import numpy as np
 import torch
@@ -6,15 +6,15 @@ from torch.utils.data import Dataset
 
 
 class StockDataset(Dataset):
-    """Dataset for time series stock prediction."""
+    """Dataset para prediccion de series temporales de acciones."""
     
     def __init__(self, X: np.ndarray, y: np.ndarray):
         """
-        Initialize dataset.
+        Inicializar dataset.
         
         Args:
-            X: Input sequences (n_samples, seq_length, n_features)
-            y: One-hot encoded labels (n_samples, n_classes)
+            X: Secuencias de entrada (n_samples, seq_length, n_features)
+            y: Etiquetas codificadas one-hot (n_samples, n_classes)
         """
         self.X = torch.FloatTensor(X)
         self.y = torch.FloatTensor(y)
