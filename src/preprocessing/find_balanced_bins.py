@@ -1,4 +1,4 @@
-"""Find balanced return bins using quantiles."""
+"""Encontrar bins balanceados de retorno usando cuantiles."""
 
 import numpy as np
 import pandas as pd
@@ -16,38 +16,38 @@ def find_balanced_bins(
     end_date: str = "2025-11-20"
 ) -> list[float]:
     """
-    Find balanced bins using quantile-based approach.
+    Encontrar bins balanceados usando enfoque basado en cuantiles.
     
     Args:
-        target_ticker: Stock ticker
-        horizon: Forward return horizon in days
-        n_bins: Number of bins (will create n_bins-1 edges + inf edges)
-        start_date: Start date for data
-        end_date: End date for data
+        target_ticker: Ticker de acción
+        horizon: Horizonte de retorno forward en días
+        n_bins: Número de bins (creará n_bins-1 bordes + bordes inf)
+        start_date: Fecha de inicio para datos
+        end_date: Fecha de fin para datos
     
     Returns:
-        List of bin edges including -inf and inf
+        Lista de bordes de bins incluyendo -inf e inf
     """
-    print(f"Finding balanced bins for {target_ticker} ({horizon}-day returns)...\n")
+    print(f"Encontrando bins balanceados para {target_ticker} (retornos de {horizon} días)...\n")
     
-    # Load data
+    # Cargar datos
     csv_path = CRUDE_DATASETS_DIR / "CRUDE.csv"
     if not csv_path.exists():
-        raise FileNotFoundError(f"Run pipeline first to create {csv_path}")
+        raise FileNotFoundError(f"Ejecutar pipeline primero para crear {csv_path}")
     
     df = pd.read_csv(csv_path, index_col=0, parse_dates=True)
     df = df.loc[start_date:end_date]
     
-    # Calculate forward returns
+    # Calcular retornos forward
     target_col = f"{target_ticker}_PX_LAST"
     if target_col not in df.columns:
-        raise ValueError(f"Column {target_col} not found")
+        raise ValueError(f"Columna {target_col} no encontrada")
     
     forward_returns = (
         df[target_col].shift(-horizon) / df[target_col] - 1
-    ) * 100  # Convert to percentage
+    ) * 100  # Convertir a porcentaje
     
-    # Remove NaN values
+    # Eliminar valores NaN
     forward_returns = forward_returns.dropna()
     
     print(f"Total samples: {len(forward_returns)}")

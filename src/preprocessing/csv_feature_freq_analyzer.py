@@ -8,7 +8,7 @@ from src.constants import CRUDE_DATASETS_DIR
 
 @dataclass
 class FeatureMetrics:
-    """Metrics for a single feature in a time series dataset."""
+    """Métricas para un feature individual en un dataset de series de tiempo."""
     feature_name: str
     start_date: str
     end_date: str
@@ -21,21 +21,21 @@ class FeatureMetrics:
 
 
 class FeatureFrequencyAnalyzer:
-    """Analyze feature frequencies and quality metrics in time series datasets."""
+    """Analizar frecuencias de features y métricas de calidad en datasets de series de tiempo."""
     
     def __init__(self, date_col: str = "date"):
         """
-        Initialize the analyzer.
+        Inicializar el analizador.
         
         Args:
-            date_col: Name of the date column in CSV files
+            date_col: Nombre de la columna de fecha en archivos CSV
         """
         self.date_col = date_col
         self.metrics: dict[str, list[FeatureMetrics]] = {}
     
     @staticmethod
     def infer_frequency(dates: pd.Series) -> tuple[Literal["daily", "weekly", "monthly", "quarterly", "annual", "irregular"], float]:
-        """Infer the frequency of a time series based on average days between observations."""
+        """Inferir la frecuencia de una serie de tiempo basado en días promedio entre observaciones."""
         if len(dates) < 2:
             return "irregular", 0.0
         

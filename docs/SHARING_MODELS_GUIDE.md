@@ -1,4 +1,4 @@
-# 🎯 Cómo Compartir el Modelo Entrenado
+# Cómo Compartir el Modelo Entrenado
 
 ## Paso 1: Preparar el Modelo para GitHub Release
 
@@ -8,9 +8,9 @@
 ```
 
 **Esto generará:**
-- ✅ `release/best-model-v2.0.tar.gz` (~30 MB comprimido)
-- ✅ `release/RELEASE_NOTES.md` (descripción completa)
-- ✅ SHA256 checksum para verificación
+- `release/best-model-v2.0.tar.gz` (~30 MB comprimido)
+- `release/RELEASE_NOTES.md` (descripción completa)
+- SHA256 checksum para verificación
 
 ## Paso 2: Crear GitHub Release
 
@@ -50,23 +50,23 @@ python -c "from src.model.utils import load_model; print('✅ Modelo cargado!')"
 
 ---
 
-## ✅ Ventajas de Este Enfoque
+## Ventajas de Este Enfoque
 
 | Antes | Ahora |
 |-------|-------|
-| ❌ Branch de 500+ MB | ✅ Repo de ~178 MB |
-| ❌ Clones lentos | ✅ Clones rápidos |
-| ❌ Git history pesado | ✅ History limpio |
-| ❌ Compañeros molestos | ✅ Compañeros felices |
-| ❌ Problemas de push/pull | ✅ Push/pull instantáneos |
+| Branch de 500+ MB | Repo de ~178 MB |
+| Clones lentos | Clones rápidos |
+| Git history pesado | History limpio |
+| Compañeros molestos | Compañeros felices |
+| Problemas de push/pull | Push/pull instantáneos |
 
 ---
 
-## 🚫 Reglas Importantes
+## Reglas Importantes
 
 ### NUNCA hacer:
 ```bash
-# ❌ NO HACER ESTO
+# NO HACER ESTO
 git add src/model/checkpoints/*.ckpt
 git add datasets/
 git add *.npy
@@ -74,7 +74,7 @@ git add *.npy
 
 ### SÍ hacer:
 ```bash
-# ✅ HACER ESTO
+# HACER ESTO
 git add src/  # Solo código .py
 git add README.md
 git add scripts/
@@ -86,16 +86,16 @@ git add scripts/
 
 ---
 
-## 📊 Verificación Antes de Push
+## Verificación Antes de Push
 
 ```bash
 # Siempre verifica el tamaño antes de push
 du -sh .git
 
 # Debería ser:
-# ✅ < 200 MB  → Perfecto
-# ⚠️ 200-500 MB → Revisar
-# 🔴 > 500 MB  → ¡PROBLEMA! Borraste algo grande
+# < 200 MB  → Perfecto
+# 200-500 MB → Revisar
+# > 500 MB  → PROBLEMA! Borraste algo grande
 
 # Ver qué archivos están en staging
 git status
@@ -109,7 +109,7 @@ git status
 
 ---
 
-## 🆘 Si Tu Compañero Ya Subió Archivos Grandes
+## Si Tu Compañero Ya Subió Archivos Grandes
 
 ```bash
 # Si el branch ya tiene archivos grandes en el historial
@@ -132,7 +132,7 @@ git push origin --delete miguel-branch-pesado
 
 ---
 
-## 💡 Tips para el Equipo
+## Tips para el Equipo
 
 1. **Antes de cada commit:**
    ```bash
@@ -154,7 +154,7 @@ git push origin --delete miguel-branch-pesado
 
 ---
 
-## 📞 Preguntas Frecuentes
+## Preguntas Frecuentes
 
 **P: ¿Puedo commitear CSVs pequeños?**
 R: Si son < 1 MB y son ejemplos/tests, sí. Pero datasets completos NO.
@@ -170,4 +170,4 @@ R: `du -sh .git` > 500 MB = Problema. > 1 GB = Crisis.
 
 ---
 
-**Recuerda: Código en Git, Modelos en Releases! 🚀**
+**Recuerda: Código en Git, Modelos en Releases!**

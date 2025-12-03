@@ -1,22 +1,22 @@
 # bloomberg-stock-trend-prediction
 
-Stock trend prediction AI model powered by Bloomberg data and macroeconomic indicators. Predicts future stock price movements using CNN-1D + BiLSTM architecture with 60-day historical sequences.
+Modelo de IA de predicción de tendencias de acciones impulsado por datos de Bloomberg e indicadores macroeconómicos. Predice movimientos futuros de precios de acciones usando arquitectura CNN-1D + BiLSTM con secuencias históricas de 60 días.
 
-## Quick Start
+## Inicio Rápido
 
-### Installation
+### Instalación
 
-#### Option A: uv package manager (recommended)
+#### Opción A: gestor de paquetes uv (recomendado)
 
 ```bash
-# Install uv via Homebrew (macOS)
+# Instalar uv vía Homebrew (macOS)
 brew install uv
 
-# Sync environment
+# Sincronizar entorno
 uv sync
 ```
 
-#### Option B: pip
+#### Opción B: pip
 
 ```bash
 pip install -r requirements.txt
@@ -24,230 +24,230 @@ pip install -r requirements.txt
 
 ---
 
-## 🚀 Using the Pre-trained Model (Recommended)
+## Usando el Modelo Pre-entrenado (Recomendado)
 
-**The model is already trained and ready to use!** Download the pre-trained weights from GitHub Releases instead of training from scratch.
+**El modelo ya esta entrenado y listo para usar!** Descarga los pesos pre-entrenados desde GitHub Releases en lugar de entrenar desde cero.
 
-### Step 1: Download Pre-trained Model
+### Paso 1: Descargar Modelo Pre-entrenado
 
-Download the model from [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases):
+Descargar el modelo desde [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases):
 
 ```bash
-# Create checkpoints directory
+# Crear directorio de checkpoints
 mkdir -p src/model/checkpoints
 
-# Download latest model (v2.0)
+# Descargar último modelo (v2.0)
 curl -L -o model.tar.gz \
   https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases/download/v2.0/best-model-v2.0.tar.gz
 
-# Extract to checkpoints folder
+# Extraer a carpeta de checkpoints
 tar -xzf model.tar.gz -C src/model/checkpoints/
 
-# Clean up
+# Limpiar
 rm model.tar.gz
 
-# Verify installation
+# Verificar instalación
 ls -lh src/model/checkpoints/*.ckpt
 ```
 
-**Or download manually:**
-1. Go to [Releases page](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
-2. Download `best-model-v2.0.tar.gz` (~30 MB compressed)
-3. Extract to `src/model/checkpoints/`
+**O descargar manualmente:**
+1. Ir a [página de Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+2. Descargar `best-model-v2.0.tar.gz` (~30 MB comprimido)
+3. Extraer a `src/model/checkpoints/`
 
-> **📝 Note:** If the release is not yet published, you'll need to train the model yourself (see "Model Training" section below) or contact the repository maintainers for access to the pre-trained weights.
+> **Nota:** Si el release aun no esta publicado, necesitaras entrenar el modelo tu mismo (ver seccion "Entrenamiento del Modelo" abajo) o contactar a los mantenedores del repositorio para acceso a los pesos pre-entrenados.
 
-### Step 2: Load and Use Model
+### Paso 2: Cargar y Usar el Modelo
 
 ```python
-from src.model.utils import load_model
+from src.model.utils import cargar_modelo
 import numpy as np
 
-# Load pre-trained model (downloaded from GitHub Releases)
-model = load_model("src/model/checkpoints/best-model-v2.0.ckpt")
+# Cargar modelo pre-entrenado (descargado desde GitHub Releases)
+model = cargar_modelo("src/model/checkpoints/best-model-v2.0.ckpt")
 
-# Example: Create sample input (30 days, 50 features)
-# In production, replace with your actual preprocessed data
+# Ejemplo: Crear datos de entrada de muestra (30 dias, 50 features)
+# En producción, reemplazar con tus datos preprocesados reales
 X_sample = np.random.randn(1, 30, 50)
 
-# Make predictions
+# Hacer predicciones
 predictions = model.predict(X_sample)
 predicted_class = predictions.argmax(axis=1)[0]
 confidence = predictions[0].max()
 
-print(f"Predicted trend: {'Alcista 📈' if predicted_class == 1 else 'Bajista 📉'}")
-print(f"Confidence: {confidence:.2%}")
+print(f"Tendencia predicha: {'Alcista' if predicted_class == 1 else 'Bajista'}")
+print(f"Confianza: {confidence:.2%}")
 ```
 
-### Model Performance (v2.0 - Binary Classification)
+### Rendimiento del Modelo (v2.0 - Clasificación Binaria)
 
-| Metric | Value |
+| Métrica | Valor |
 |--------|-------|
-| **Test Accuracy** | 85.67% ✅ |
-| **Validation Accuracy** | 85.67% |
+| **Precisión en Test** | 85.67% |
+| **Precisión en Validación** | 85.67% |
 | **F1 Score** | 0.857 |
-| **Parameters** | 7.7M (~88 MB uncompressed) |
-| **Architecture** | CNN-BiLSTM + Attention |
-| **Training Data** | MSFT (2020-2025) |
-| **Prediction Horizon** | 5 days forward |
-| **Classes** | Binary (Bajista/Alcista) |
+| **Parámetros** | 7.7M (~88 MB sin comprimir) |
+| **Arquitectura** | CNN-BiLSTM + Atención |
+| **Datos de Entrenamiento** | MSFT (2020-2025) |
+| **Horizonte de Predicción** | 5 días hacia adelante |
+| **Clases** | Binario (Bajista/Alcista) |
 
-### When to Use Pre-trained Model
+### Cuándo Usar el Modelo Pre-entrenado
 
-✅ **Use the pre-trained model when:**
-- Making predictions on MSFT stock data
-- Evaluating model performance
-- Building a trading application/dashboard
-- Quick prototyping or demos
-- You don't have Bloomberg data access
+**Usar el modelo pre-entrenado cuando:**
+- Hacer predicciones en datos de acciones de MSFT
+- Evaluar rendimiento del modelo
+- Construir una aplicación/dashboard de trading
+- Prototipado rapido o demos
+- No tienes acceso a datos de Bloomberg
 
-⚠️ **Retrain the model when:**
-- You have updated/new Bloomberg data
-- You want to predict different stocks (AAPL, NVDA, etc.)
-- You need different prediction horizons (10 days, 30 days)
-- You want to experiment with hyperparameters
+**Re-entrenar el modelo cuando:**
+- Tienes datos actualizados/nuevos de Bloomberg
+- Quieres predecir acciones diferentes (AAPL, NVDA, etc.)
+- Necesitas horizontes de predicción diferentes (10 días, 30 días)
+- Quieres experimentar con hiperparámetros
 
 ---
 
-## Dataset Preprocessing
+## Preprocesamiento del Dataset
 
-### Complete Pipeline (Recommended)
+### Pipeline Completo (Recomendado)
 
-Run the entire preprocessing workflow with a single command:
+Ejecutar todo el flujo de preprocesamiento con un solo comando:
 
 ```bash
 uv run python -m src.preprocessing.pipeline
 ```
 
-This executes all preprocessing steps:
+Esto ejecuta todos los pasos de preprocesamiento:
 
-1. Parse Bloomberg Excel → CSV files
-2. Combine datasets with feature prefixes
-3. Analyze feature frequencies (optional)
-4. Build time series sequences (60 days lookback, 10 days forward)
-5. Generate analysis plots (price, volatility, macro indicators, etc.)
-6. Save final dataset as `.npy` arrays
+1. Parsear Bloomberg Excel → archivos CSV
+2. Combinar datasets con prefijos de features
+3. Analizar frecuencias de features (opcional)
+4. Construir secuencias de series de tiempo (60 días lookback, 10 días forward)
+5. Generar gráficos de análisis (precio, volatilidad, indicadores macro, etc.)
+6. Guardar dataset final como arrays `.npy`
 
-**Output:**
+**Salida:**
 
-- `datasets/npy/msft_10day_prediction_X.npy` - Input sequences (6433, 60, 237)
-- `datasets/npy/msft_10day_prediction_y.npy` - One-hot labels (6433, 12)
-- `datasets/analysis/*.png` - 19 analysis plots
+- `datasets/npy/msft_10day_prediction_X.npy` - Secuencias de entrada (6433, 60, 237)
+- `datasets/npy/msft_10day_prediction_y.npy` - Etiquetas one-hot (6433, 12)
+- `datasets/analysis/*.png` - 19 gráficos de análisis
 
 ---
 
-## Preprocessing Modules
+## Módulos de Preprocesamiento
 
-### 1. `parse_excel_dataset.py` - Bloomberg Excel Parser
+### 1. `parse_excel_dataset.py` - Parser de Excel de Bloomberg
 
-**Purpose:** Parse Bloomberg Excel files into clean CSV datasets
+**Propósito:** Parsear archivos Excel de Bloomberg a datasets CSV limpios
 
-**Classes:**
+**Clases:**
 
-- `BloombergExcelParser` - Extracts time series from Excel sheets
-- `DatasetCombiner` - Merges CSV files with prefixed columns
+- `BloombergExcelParser` - Extrae series de tiempo de hojas de Excel
+- `DatasetCombiner` - Combina archivos CSV con columnas prefijadas
 
-**Usage:**
+**Uso:**
 
 ```bash
 uv run python -m src.preprocessing.parse_excel_dataset
 ```
 
-**Output:** Individual CSV files in `crude-datasets/` (e.g., `MSFT_CRUDE.csv`, `INDICATORS_CRUDE.csv`)
+**Salida:** Archivos CSV individuales en `crude-datasets/` (ej: `MSFT_CRUDE.csv`, `INDICATORS_CRUDE.csv`)
 
 ---
 
-### 2. `csv_feature_freq_analyzer.py` - Feature Quality Analyzer
+### 2. `csv_feature_freq_analyzer.py` - Analizador de Calidad de Features
 
-**Purpose:** Analyze feature frequencies and data quality metrics
+**Propósito:** Analizar frecuencias de features y métricas de calidad de datos
 
-**Class:**
+**Clase:**
 
-- `FeatureFrequencyAnalyzer` - Detects daily/weekly/monthly/quarterly patterns, calculates null percentages
+- `FeatureFrequencyAnalyzer` - Detecta patrones diarios/semanales/mensuales/trimestrales, calcula porcentajes de nulos
 
-**Usage:**
+**Uso:**
 
 ```bash
 uv run python -m src.preprocessing.csv_feature_freq_analyzer
 ```
 
-**Output:** Terminal tables + optional CSV reports in `datasets/analysis/`
+**Salida:** Tablas en terminal + reportes CSV opcionales en `datasets/analysis/`
 
 ---
 
-### 3. `stock_dataset_builder.py` - Time Series Dataset Builder
+### 3. `stock_dataset_builder.py` - Constructor de Dataset de Series de Tiempo
 
-**Purpose:** Build training-ready datasets with feature engineering
+**Propósito:** Construir datasets listos para entrenamiento con ingeniería de features
 
-**Class:**
+**Clase:**
 
-- `StockDatasetBuilder` - Complete pipeline for sequence creation
+- `StockDatasetBuilder` - Pipeline completo para creación de secuencias
 
 **Features:**
 
-- NYSE trading calendar filtering
-- Technical indicators (returns, momentum, volatility, ROC)
-- Macro ratio derivatives (unemployment change, inflation acceleration)
-- Forward-fill for quarterly/monthly data propagation
-- Z-score normalization
-- One-hot encoded labels with configurable return bins
-- Feature selection with glob patterns
+- Filtrado de calendario de trading NYSE
+- Indicadores técnicos (retornos, momentum, volatilidad, ROC)
+- Derivados de ratios macro (cambio de desempleo, aceleración de inflación)
+- Forward-fill para propagación de datos trimestrales/mensuales
+- Normalización Z-score
+- Etiquetas one-hot codificadas con bins de retorno configurables
+- Selección de features con patrones glob
 
-**Usage:**
+**Uso:**
 
 ```bash
 uv run python -m src.preprocessing.stock_dataset_builder
 ```
 
-**Feature Selection Examples:**
+**Ejemplos de Selección de Features:**
 
 ```python
-# Select only specific stocks
+# Seleccionar solo acciones específicas
 builder = StockDatasetBuilder(
     feature_columns=["MSFT_*", "AAPL_*", "SPY_*"]
 )
 
-# Select only price and volume features
+# Seleccionar solo features de precio y volumen
 builder = StockDatasetBuilder(
     feature_columns=["*_PX_LAST", "*_PX_VOLUME"]
 )
 
-# Select only macro indicators
+# Seleccionar solo indicadores macro
 builder = StockDatasetBuilder(
     feature_columns=["INDICATORS_*"]
 )
 
-# Exclude quarterly features (reduce data sparsity)
+# Excluir features trimestrales (reducir dispersión de datos)
 builder = StockDatasetBuilder(
-    feature_columns=["*_PX_*", "*_VOL_*", "INDICATORS_*"]  # No quarterly fundamentals
+    feature_columns=["*_PX_*", "*_VOL_*", "INDICATORS_*"]  # Sin fundamentales trimestrales
 )
 
-# Default behavior - use all 237 features
+# Comportamiento por defecto - usar todos los 237 features
 builder = StockDatasetBuilder()  # feature_columns=None
 ```
 
 ---
 
-### 4. `dataset_analyzer.py` - Statistical Analysis & Visualization
+### 4. `dataset_analyzer.py` - Análisis Estadístico y Visualización
 
-**Purpose:** Generate comprehensive dataset analysis and plots
+**Propósito:** Generar análisis integral de datasets y gráficos
 
-**Class:**
+**Clase:**
 
-- `DatasetAnalyzer` - Statistical analysis and visualization tools
+- `DatasetAnalyzer` - Herramientas de análisis estadístico y visualización
 
-**Analysis includes:**
+**El análisis incluye:**
 
-- Price fluctuation (returns, volatility, Sharpe ratio, skewness)
-- Label distribution across return bins
-- Feature correlations with target price
-- Macroeconomic indicator comparisons
-- Quarterly fundamental trends
+- Fluctuación de precio (retornos, volatilidad, ratio de Sharpe, asimetría)
+- Distribución de etiquetas a través de bins de retorno
+- Correlaciones de features con precio objetivo
+- Comparaciones de indicadores macroeconómicos
+- Tendencias fundamentales trimestrales
 
-**Plots generated:**
+**Gráficos generados:**
 
-- Price history
-- Daily/forward returns distributions
+- Historial de precios
+- Distribuciones de retornos diarios/forward
 - Rolling volatility
 - Label distribution (bar chart)
 - Cumulative returns
@@ -320,11 +320,11 @@ The pipeline automatically:
 
 ---
 
-## 🔧 Model Training (Optional - Advanced Users Only)
+## Entrenamiento del Modelo (Opcional - Solo Usuarios Avanzados)
 
-> **⚠️ IMPORTANT:** The pre-trained model is already available via [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases). You only need to train if you have new data or want to experiment with different configurations.
+> **IMPORTANTE:** El modelo pre-entrenado ya esta disponible via [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases). Solo necesitas entrenar si tienes datos nuevos o quieres experimentar con configuraciones diferentes.
 
-> **⚠️ DO NOT COMMIT MODEL CHECKPOINTS:** Model files are large (~88 MB) and excluded from Git. Always use GitHub Releases to share trained models.
+> **NO HACER COMMIT DE CHECKPOINTS DEL MODELO:** Los archivos del modelo son grandes (~88 MB) y estan excluidos de Git. Siempre usa GitHub Releases para compartir modelos entrenados.
 
 ### CNN-BiLSTM Architecture
 
@@ -430,24 +430,24 @@ print(f"Expected return: {prediction['interpretation']}")
 
 ---
 
-## 👥 Contributing
+## Contribuyendo
 
-**⚠️ IMPORTANT FOR CONTRIBUTORS:**
+**IMPORTANTE PARA CONTRIBUIDORES:**
 
 ### Large Files Policy
 
-**DO NOT commit large files to Git!** This keeps the repository lightweight and fast for everyone.
+**NO hacer commit de archivos grandes a Git!** Esto mantiene el repositorio ligero y rapido para todos.
 
-❌ **Never commit:**
+**Nunca hacer commit:**
 - Model checkpoints (`*.ckpt`, `*.pth`) - ~88 MB each
 - Dataset files (`*.npy`, `*.csv`) - hundreds of MB
 - Logs and training outputs
 - Anything in `datasets/`, `checkpoints/`, `logs/`
 
-✅ **Instead:**
-- Share trained models via [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
-- Use the script: `./scripts/prepare_release.sh` to package models
-- Keep the repo < 200 MB (currently ~178 MB)
+**En su lugar:**
+- Compartir modelos entrenados via [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+- Usar el script: `./scripts/prepare_release.sh` para empaquetar modelos
+- Mantener el repo < 200 MB (actualmente ~178 MB)
 
 ### Before Creating a PR
 
@@ -469,7 +469,7 @@ git status
 
 ---
 
-## 🔧 Development
+## Desarrollo
 
 ```bash
 # Add new dependency
@@ -487,13 +487,13 @@ uv pip freeze > requirements.txt
 
 ---
 
-## 📄 License
+## Licencia
 
 MIT License - see [LICENSE](LICENSE) file for details.
 
 ---
 
-## 📚 Additional Resources
+## Recursos Adicionales
 
 - **Model Downloads:** [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
 - **Contributing Guidelines:** [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -501,4 +501,4 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ---
 
-**Made with ❤️ using PyTorch Lightning + Bloomberg Terminal Data**
+**Hecho con PyTorch Lightning + Datos del Terminal Bloomberg**

@@ -5,27 +5,27 @@ from src.constants import CRUDE_DATASETS_DIR
 
 
 class BloombergExcelParser:
-    """Parse Bloomberg Excel datasets into clean CSV format."""
+    """Parsear datasets Excel de Bloomberg a formato CSV limpio."""
     
     def __init__(self, header_row: int = 4, search_start_col: int = 3):
         """
-        Initialize the parser.
+        Inicializar el parser.
         
         Args:
-            header_row: Row index where headers are located
-            search_start_col: Column index to start searching for data
+            header_row: Índice de fila donde están ubicados los encabezados
+            search_start_col: Índice de columna para empezar a buscar datos
         """
         self.header_row = header_row
         self.search_start_col = search_start_col
     
     @staticmethod
     def excel_serial_to_date(series):
-        """Convert Excel serial date to pandas Timestamp."""
+        """Convertir fecha serial de Excel a Timestamp de pandas."""
         return pd.to_datetime(series, unit="D", origin="1899-12-30")
     
     @staticmethod
     def is_excel_date_column(col, min_non_na: int = 5) -> bool:
-        """Heuristic to detect Excel serial date columns."""
+        """Heurística para detectar columnas de fecha serial de Excel."""
         col = pd.to_numeric(col, errors="coerce")
         non_na = col.notna().sum()
         if non_na < min_non_na:
@@ -35,13 +35,13 @@ class BloombergExcelParser:
     
     @staticmethod
     def is_numeric_column(col, min_non_na: int = 5) -> bool:
-        """Check if column is numeric with sufficient non-NA values."""
+        """Verificar si la columna es numérica con suficientes valores no-NA."""
         col = pd.to_numeric(col, errors="coerce")
         return col.notna().sum() >= min_non_na
     
     def parse_indicator_block(self, df: pd.DataFrame) -> pd.DataFrame:
         """
-        Parse a DataFrame to extract time series data organized in pairs of columns: [date, value].
+        Parsear un DataFrame para extraer datos de series de tiempo organizados en pares de columnas: [fecha, valor].
         """
         n_cols = df.shape[1]
         data_start = self.header_row + 1

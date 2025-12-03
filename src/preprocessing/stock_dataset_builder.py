@@ -9,7 +9,7 @@ from src.preprocessing.dataset_analyzer import DatasetAnalyzer
 
 
 class StockDatasetBuilder:
-    """Pipeline for creating stock prediction datasets with time series features."""
+    """Pipeline para crear datasets de predicción de acciones con features de series de tiempo."""
     
     def __init__(
         self,
@@ -20,7 +20,7 @@ class StockDatasetBuilder:
         end_date: str = "2025-11-20",
         feature_columns: list[str] | None = None,
     ):
-        """Initialize the dataset builder.
+        """Inicializar el constructor de dataset.
         """
         self.sequence_length = sequence_length
         self.horizon = horizon
@@ -36,13 +36,13 @@ class StockDatasetBuilder:
     
     @staticmethod
     def get_us_trading_days(start_date: str, end_date: str) -> pd.DatetimeIndex:
-        """Get all US trading days between start and end date."""
+        """Obtener todos los días de trading de US entre fecha de inicio y fin."""
         nyse = mcal.get_calendar('NYSE')
         schedule = nyse.schedule(start_date=start_date, end_date=end_date)
         return schedule.index  # type: ignore
     
     def load_and_merge_datasets(self) -> pd.DataFrame:
-        """Load all crude datasets and merge them on trading days."""
+        """Cargar todos los datasets crudos y combinarlos en días de trading."""
         all_dates = pd.date_range(start=self.start_date, end=self.end_date, freq='D')
         df = pd.DataFrame({'date': all_dates})
         
@@ -67,7 +67,7 @@ class StockDatasetBuilder:
     
     @staticmethod
     def add_time_features(df: pd.DataFrame) -> pd.DataFrame:
-        """Add time-based features for better temporal understanding."""
+        """Agregar features basados en tiempo para mejor entendimiento temporal."""
         df['day_of_week'] = df['date'].dt.dayofweek
         df['month'] = df['date'].dt.month
         df['quarter'] = df['date'].dt.quarter
@@ -77,7 +77,7 @@ class StockDatasetBuilder:
     
     @staticmethod
     def add_technical_features(df: pd.DataFrame, price_cols: list[str]) -> pd.DataFrame:
-        """Add technical indicators derived from price data."""
+        """Agregar indicadores técnicos derivados de datos de precio."""
         for col in price_cols:
             if col not in df.columns:
                 continue
@@ -99,7 +99,7 @@ class StockDatasetBuilder:
     
     @staticmethod
     def add_macro_ratios(df: pd.DataFrame) -> pd.DataFrame:
-        """Add derived macro indicators."""
+        """Agregar indicadores macro derivados."""
         if 'INDICATORS_USURTOT Index' in df.columns:
             df['unemployment_change'] = df['INDICATORS_USURTOT Index'].diff()
         
@@ -109,7 +109,7 @@ class StockDatasetBuilder:
         return df
     
     def create_labels(self, df: pd.DataFrame, target_col: str) -> pd.DataFrame:
-        """Create classification labels based on future return buckets."""
+        """Crear etiquetas de clasificación basadas en buckets de retorno futuro."""
         future_return = df[target_col].pct_change(self.horizon).shift(-self.horizon) * 100
         df['label'] = pd.cut(future_return, bins=self.return_bins, labels=False)
         
@@ -119,7 +119,7 @@ class StockDatasetBuilder:
         return df
     
     def create_sequences(self, df: pd.DataFrame, target_col: str) -> tuple[np.ndarray, np.ndarray, list[str]]:
-        """Create sequences for time series modeling."""
+        """Crear secuencias para modelado de series de tiempo."""
         df = df.copy()
         df = self.create_labels(df, target_col)
         
@@ -199,35 +199,35 @@ class StockDatasetBuilder:
         np.save(output_dir / f"{output_name}_X.npy", self.X)
         np.save(output_dir / f"{output_name}_y.npy", self.y)
         
-        print(f"\nDataset saved:")
-        print(f"  X shape: {self.X.shape} -> (samples, sequence_length, features)")
-        print(f"  y shape: {self.y.shape} -> (samples, classes)")
-        print(f"  Location: {output_dir}")
+        print(f"\nDataset guardado:")
+        print(f"  Forma de X: {self.X.shape} -> (muestras, longitud_secuencia, features)")
+        print(f"  Forma de y: {self.y.shape} -> (muestras, clases)")
+        print(f"  Ubicación: {output_dir}")
         
-        # Save feature names
+        # Guardar nombres de features
         feature_list_path = output_dir / f"{output_name}_features.txt"
         with open(feature_list_path, 'w') as f:
             for i, feat in enumerate(self.feature_cols):
                 f.write(f"{i}: {feat}\n")
-        print(f"  Feature names saved to: {feature_list_path}")
+        print(f"  Nombres de features guardados en: {feature_list_path}")
         
-        # Optionally save full DataFrame
+        # Opcionalmente guardar DataFrame completo
         if save_csv and self.df is not None:
             csv_dir = DATASETS_DIR / "csv"
             csv_dir.mkdir(parents=True, exist_ok=True)
             self.df.to_csv(csv_dir / f"{output_name}_full_data.csv", index=False)
-            print(f"  Full DataFrame saved to: {csv_dir / f'{output_name}_full_data.csv'}")
+            print(f"  DataFrame completo guardado en: {csv_dir / f'{output_name}_full_data.csv'}")
     
     def analyze(self, target_ticker: str, plot: bool = True) -> None:
         """
-        Analyze the processed dataset before creating sequences.
+        Analizar el dataset procesado antes de crear secuencias.
         
         Args:
-            target_ticker: Ticker symbol to analyze
-            plot: Whether to generate distribution plots
+            target_ticker: Símbolo del ticker a analizar
+            plot: Si generar gráficos de distribución
         """
         if self.df is None:
-            raise ValueError("No dataset loaded. Run build() first or load data manually.")
+            raise ValueError("No hay dataset cargado. Ejecuta build() primero o carga datos manualmente.")
         
         analyzer = DatasetAnalyzer(self.df, target_ticker)
         analyzer.print_summary(self.return_bins, self.horizon)
@@ -241,12 +241,12 @@ class StockDatasetBuilder:
     
     def build(self, target_ticker: str, visualize: bool = False, analyze: bool = False) -> tuple[np.ndarray, np.ndarray]:
         """
-        Build the complete dataset pipeline.
+        Construir el pipeline completo del dataset.
         
         Args:
-            target_ticker: Ticker symbol to predict (e.g., 'MSFT', 'AAPL', 'GOOG')
-            visualize: Whether to show sample visualizations
-            analyze: Whether to run statistical analysis on the dataset
+            target_ticker: Símbolo del ticker a predecir (ej: 'MSFT', 'AAPL', 'GOOG')
+            visualize: Si mostrar visualizaciones de muestra
+            analyze: Si ejecutar análisis estadístico del dataset
         
         Returns:
             X, y arrays

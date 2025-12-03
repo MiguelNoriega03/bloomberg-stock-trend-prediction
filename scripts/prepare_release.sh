@@ -1,38 +1,38 @@
 #!/bin/bash
-# Script to prepare model for GitHub Release
-# This compresses the trained model and generates release notes
+# Script para preparar el modelo para GitHub Release
+# Esto comprime el modelo entrenado y genera notas de release
 
 set -e
 
-echo "🚀 Preparing model for GitHub Release..."
+echo "Preparando modelo para GitHub Release..."
 
-# Configuration
+# Configuración
 MODEL_VERSION="v2.0"
 CHECKPOINT_NAME="continued-best-epoch=epoch=99-accval_acc=0.8567-lossval_loss=0.4391.ckpt"
 CHECKPOINT_PATH="src/model/checkpoints/$CHECKPOINT_NAME"
 OUTPUT_NAME="best-model-v2.0.tar.gz"
 RELEASE_DIR="release"
 
-# Check if checkpoint exists
+# Verificar si el checkpoint existe
 if [ ! -f "$CHECKPOINT_PATH" ]; then
-    echo "❌ Error: Checkpoint not found at $CHECKPOINT_PATH"
-    echo "Available checkpoints:"
-    ls -lh src/model/checkpoints/*.ckpt 2>/dev/null || echo "No checkpoints found"
+    echo "Error: Checkpoint no encontrado en $CHECKPOINT_PATH"
+    echo "Checkpoints disponibles:"
+    ls -lh src/model/checkpoints/*.ckpt 2>/dev/null || echo "No se encontraron checkpoints"
     exit 1
 fi
 
-# Create release directory
+# Crear directorio de release
 mkdir -p $RELEASE_DIR
 
-# Display original size
+# Mostrar tamaño original
 ORIGINAL_SIZE=$(du -h "$CHECKPOINT_PATH" | cut -f1)
-echo "📊 Original checkpoint size: $ORIGINAL_SIZE"
+echo "Tamaño original del checkpoint: $ORIGINAL_SIZE"
 
-# Compress the model
-echo "🗜️  Compressing model..."
+# Comprimir el modelo
+echo "Comprimiendo modelo..."
 tar -czf "$RELEASE_DIR/$OUTPUT_NAME" -C src/model/checkpoints "$CHECKPOINT_NAME"
 
-# Rename inside the tar to a simpler name
+# Renombrar dentro del tar a un nombre más simple
 cd $RELEASE_DIR
 tar -xzf "$OUTPUT_NAME"
 mv "$CHECKPOINT_NAME" "best-model-v2.0.ckpt" 2>/dev/null || true
@@ -41,117 +41,117 @@ rm "best-model-v2.0.ckpt"
 cd ..
 
 COMPRESSED_SIZE=$(du -h "$RELEASE_DIR/$OUTPUT_NAME" | cut -f1)
-echo "✅ Compressed size: $COMPRESSED_SIZE"
+echo "Tamaño comprimido: $COMPRESSED_SIZE"
 
-# Calculate SHA256 checksum
-echo "🔐 Calculating checksum..."
+# Calcular checksum SHA256
+echo "Calculando checksum..."
 if command -v shasum &> /dev/null; then
     CHECKSUM=$(shasum -a 256 "$RELEASE_DIR/$OUTPUT_NAME" | cut -d' ' -f1)
 elif command -v sha256sum &> /dev/null; then
     CHECKSUM=$(sha256sum "$RELEASE_DIR/$OUTPUT_NAME" | cut -d' ' -f1)
 else
     CHECKSUM="N/A"
-    echo "⚠️  Warning: shasum/sha256sum not found, skipping checksum"
+    echo "Advertencia: shasum/sha256sum no encontrado, omitiendo checksum"
 fi
 
-# Generate release notes
+# Generar notas de release
 cat > "$RELEASE_DIR/RELEASE_NOTES.md" << EOF
-# Pre-trained Model $MODEL_VERSION
+# Modelo Pre-entrenado $MODEL_VERSION
 
-Binary classification model for stock trend prediction (MSFT).
+Modelo de clasificación binaria para predicción de tendencias de acciones (MSFT).
 
-## 📊 Model Performance
+## Rendimiento del Modelo
 
-| Metric | Value |
+| Métrica | Valor |
 |--------|-------|
-| **Test Accuracy** | 85.67% |
-| **Validation Accuracy** | 85.67% |
+| **Precisión en Test** | 85.67% |
+| **Precisión en Validación** | 85.67% |
 | **F1 Score** | 0.857 |
 | **Precision** | 0.854 |
 | **Recall** | 0.860 |
 
-## 🏗️ Architecture
+## Arquitectura
 
-- **Model Type:** CNN-BiLSTM with Attention
-- **Parameters:** 7.7M (~88 MB uncompressed)
-- **Input Shape:** (30, 50) - 30 days of 50 features
-- **Output:** Binary classification (Bajista/Alcista)
-- **Training Epochs:** 100 (with continued training)
+- **Tipo de Modelo:** CNN-BiLSTM con Atención
+- **Parámetros:** 7.7M (~88 MB sin comprimir)
+- **Forma de Entrada:** (30, 50) - 30 días de 50 features
+- **Salida:** Clasificación binaria (Bajista/Alcista)
+- **Épocas de Entrenamiento:** 100 (con entrenamiento continuado)
 - **Framework:** PyTorch Lightning
 
-## 📥 Download & Installation
+## Descarga e Instalación
 
 \`\`\`bash
-# Download
+# Descargar
 curl -L -o model.tar.gz \\
   https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases/download/$MODEL_VERSION/best-model-v2.0.tar.gz
 
-# Extract
+# Extraer
 mkdir -p src/model/checkpoints
 tar -xzf model.tar.gz -C src/model/checkpoints/
 \`\`\`
 
-## 🔐 Verification
+## Verificación
 
 **SHA256 Checksum:** \`$CHECKSUM\`
 
 \`\`\`bash
-# Verify download (macOS/Linux)
+# Verificar descarga (macOS/Linux)
 echo "$CHECKSUM  $OUTPUT_NAME" | shasum -a 256 -c
 \`\`\`
 
-## 📖 Usage
+## Uso
 
 \`\`\`python
-from src.model.utils import load_model
+from src.model.utils import cargar_modelo
 import numpy as np
 
-# Load model
-model = load_model("src/model/checkpoints/best-model-v2.0.ckpt")
+# Cargar modelo
+model = cargar_modelo("src/model/checkpoints/best-model-v2.0.ckpt")
 
-# Make predictions
-X_sample = np.random.randn(1, 30, 50)  # Your data
+# Hacer predicciones
+X_sample = np.random.randn(1, 30, 50)  # Tus datos
 predictions = model.predict(X_sample)
 
-print(f"Prediction: {'Alcista 📈' if predictions.argmax() == 1 else 'Bajista 📉'}")
+print(f"Predicción: {'Alcista' if predictions.argmax() == 1 else 'Bajista'}")
 \`\`\`
 
-## 📚 Training Details
+## Detalles del Entrenamiento
 
-- **Dataset:** MSFT stock (2020-2025) + macroeconomic indicators
-- **Features:** 50 selected features (from 237 original)
-- **Sequence Length:** 30 days lookback
-- **Prediction Horizon:** 5 days forward
-- **Class Distribution:** 50/50 (balanced)
-- **Training Date:** December 2025
+- **Dataset:** Acciones de MSFT (2020-2025) + indicadores macroeconómicos
+- **Features:** 50 features seleccionados (de 237 originales)
+- **Longitud de Secuencia:** 30 días de lookback
+- **Horizonte de Predicción:** 5 días hacia adelante
+- **Distribución de Clases:** 50/50 (balanceado)
+- **Fecha de Entrenamiento:** Diciembre 2025
 
-## 📄 Files Included
+## Archivos Incluidos
 
-- \`best-model-v2.0.ckpt\` - Full model checkpoint with weights and optimizer state
+- \`best-model-v2.0.ckpt\` - Checkpoint completo del modelo con pesos y estado del optimizador
 
-## 🔗 Repository
+## Repositorio
 
 [bloomberg-stock-trend-prediction](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction)
 
 ---
 
-**Note:** This model was trained on MSFT data. For other stocks, retraining is recommended.
+**Nota:** Este modelo fue entrenado con datos de MSFT. Para otras acciones, se recomienda re-entrenar.
 EOF
 
 echo ""
-echo "✅ Release prepared successfully!"
+echo "Release preparado exitosamente!"
 echo ""
-echo "📦 Package: $RELEASE_DIR/$OUTPUT_NAME ($COMPRESSED_SIZE)"
-echo "📝 Notes:   $RELEASE_DIR/RELEASE_NOTES.md"
-echo "🔐 SHA256:  $CHECKSUM"
+echo "Paquete: $RELEASE_DIR/$OUTPUT_NAME ($COMPRESSED_SIZE)"
+echo "Notas:   $RELEASE_DIR/RELEASE_NOTES.md"
+echo "SHA256:  $CHECKSUM"
 echo ""
-echo "📋 Next steps:"
-echo "1. Go to: https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases/new"
-echo "2. Create new release with tag: $MODEL_VERSION"
-echo "3. Upload: $RELEASE_DIR/$OUTPUT_NAME"
-echo "4. Copy content from: $RELEASE_DIR/RELEASE_NOTES.md"
-echo "5. Publish release"
+echo "Próximos pasos:"
+echo "1. Ir a: https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases/new"
+echo "2. Crear nuevo release con tag: $MODEL_VERSION"
+echo "3. Subir: $RELEASE_DIR/$OUTPUT_NAME"
+echo "4. Copiar contenido de: $RELEASE_DIR/RELEASE_NOTES.md"
+echo "5. Publicar release"
 echo ""
-echo "⚠️  IMPORTANT: Do NOT commit the checkpoint files to Git!"
-echo "   Model checkpoints are excluded in .gitignore and should only"
-echo "   be distributed via GitHub Releases."
+echo "IMPORTANTE: NO commitear los archivos checkpoint a Git!"
+echo "   Los checkpoints del modelo están excluidos en .gitignore y deberían"
+echo "   solo ser distribuidos vía GitHub Releases."

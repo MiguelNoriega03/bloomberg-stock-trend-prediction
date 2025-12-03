@@ -1,175 +1,175 @@
 # CONTRIBUTING.md
 
-## 🚨 CRITICAL: Do NOT Commit Large Files
+## CRÍTICO: NO Commitear Archivos Grandes
 
-This repository excludes large files from Git to keep the repo lightweight and fast for all contributors.
+Este repositorio excluye archivos grandes de Git para mantener el repo liviano y rápido para todos los contribuidores.
 
-### ❌ NEVER Commit These Files
+### NUNCA Commitear Estos Archivos
 
 ```bash
-# Model checkpoints (~88 MB each)
+# Checkpoints del modelo (~88 MB cada uno)
 *.ckpt
 *.pth
 *.pt
 *.h5
 
-# Dataset files (hundreds of MB)
+# Archivos de datasets (cientos de MB)
 *.npy
 *.npz
 datasets/
 crude-datasets/
 
-# Logs and outputs
+# Logs y outputs
 logs/
 training_output.log
 checkpoints/
 ```
 
-### ✅ How to Share Trained Models
+### Cómo Compartir Modelos Entrenados
 
-**Use GitHub Releases instead of Git commits:**
+**Usar GitHub Releases en lugar de commits de Git:**
 
 ```bash
-# 1. Prepare model for release
+# 1. Preparar modelo para release
 ./scripts/prepare_release.sh
 
-# 2. Upload to GitHub Releases
-# Go to: https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases/new
-# Upload the generated .tar.gz file (NOT the .ckpt directly)
+# 2. Subir a GitHub Releases
+# Ir a: https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases/new
+# Subir el archivo .tar.gz generado (NO el .ckpt directamente)
 ```
 
-### 🔍 Before Creating a PR
+### Antes de Crear un PR
 
-**Check your branch size:**
+**Revisar el tamaño de tu branch:**ranch:**
 
 ```bash
-# Your .git folder should be < 200 MB
+# Tu carpeta .git debería ser < 200 MB
 du -sh .git
 
-# If it's > 500 MB, you committed large files!
+# Si es > 500 MB, commiteaste archivos grandes!
 ```
 
-**Check what files you're committing:**
+**Revisar qué archivos vas a commitear:**
 
 ```bash
-# See staged files with sizes
+# Ver archivos staged con tamaños
 git ls-files -s | awk '{print $4}' | xargs ls -lh 2>/dev/null
 
-# Make sure no .ckpt, .npy, or dataset files appear!
+# Asegúrate que NO aparezcan archivos .ckpt, .npy, o datasets!
 ```
 
-### 🛠️ Fix: I Accidentally Committed Large Files
+### Solución: Commitee Archivos Grandes Accidentalmente
 
-If you already committed large files:
+Si ya commiteaste archivos grandes:
 
 ```bash
-# Option 1: Undo last commit (if not pushed yet)
+# Opción 1: Deshacer último commit (si aún no hiciste push)
 git reset --soft HEAD~1
-git restore --staged <large-file>
+git restore --staged <archivo-grande>
 
-# Option 2: Remove from history (if already pushed)
-# ⚠️ WARNING: This rewrites history!
+# Opción 2: Eliminar del historial (si ya hiciste push)
+# ADVERTENCIA: Esto reescribe el historial!
 git filter-branch --force --index-filter \
   "git rm --cached --ignore-unmatch path/to/large/file" \
   --prune-empty --tag-name-filter cat -- --all
 
-# Force push (coordinate with team first!)
+# Force push (coordinar con el equipo primero!)
 git push origin --force --all
 ```
 
-### 📋 Development Workflow
+### Flujo de Desarrollo
 
-1. **Clone repo (lightweight - no large files)**
+1. **Clonar repo (liviano - sin archivos grandes)**)**
    ```bash
    git clone https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction.git
    cd bloomberg-stock-trend-prediction
    ```
 
-2. **Install dependencies**
+2. **Instalar dependencias**
    ```bash
    uv sync
    ```
 
-3. **Download pre-trained model (if needed)**
+3. **Descargar modelo pre-entrenado (si es necesario)**
    ```bash
-   # See README.md for download instructions
-   # Or download from: https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases
+   # Ver README.md para instrucciones de descarga
+   # O descargar desde: https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases
    ```
 
-4. **Work on your feature**
+4. **Trabajar en tu feature**
    ```bash
-   git checkout -b your-feature-branch
-   # Make changes...
+   git checkout -b tu-feature-branch
+   # Hacer cambios...
    ```
 
-5. **Before committing - VERIFY NO LARGE FILES**
+5. **Antes de commitear - VERIFICAR QUE NO HAY ARCHIVOS GRANDES**RCHIVOS GRANDES**
    ```bash
-   # Check what you're staging
+   # Revisar qué vas a stagear
    git status
    
-   # Make sure these are excluded:
+   # Asegurarse que estos están excluidos:
    git check-ignore datasets/ src/model/checkpoints/*.ckpt
-   # Should show that they're ignored
+   # Debería mostrar que están ignorados
    
-   # Check .git size
-   du -sh .git  # Should be ~178 MB
+   # Revisar tamaño de .git
+   du -sh .git  # Debería ser ~178 MB
    ```
 
-6. **Commit ONLY code changes**
+6. **Commitear SOLO cambios de código**
    ```bash
-   git add src/  # Code only
+   git add src/  # Solo código
    git add README.md
-   git commit -m "feat: your feature description"
+   git commit -m "feat: descripción de tu feature"
    ```
 
-7. **Push and create PR**
+7. **Push y crear PR**
    ```bash
-   git push origin your-feature-branch
-   # Create PR on GitHub
+   git push origin tu-feature-branch
+   # Crear PR en GitHub
    ```
 
-### 🎯 What CAN You Commit?
+### Qué SÍ Puedes Commitear?
 
-✅ **Code files:**
-- `*.py` (Python scripts)
-- `*.md` (Documentation)
-- `*.toml`, `*.txt` (Config files)
-- `*.sh` (Shell scripts)
+**Archivos de código:**
+- `*.py` (Scripts de Python)
+- `*.md` (Documentación)
+- `*.toml`, `*.txt` (Archivos de configuración)
+- `*.sh` (Scripts de shell)
 
-✅ **Small data samples:**
-- Test fixtures < 1 MB
-- Example outputs for documentation
+**Muestras pequeñas de datos:**
+- Fixtures de tests < 1 MB
+- Outputs de ejemplo para documentación
 
-✅ **Configuration:**
+**Configuración:**
 - `.gitignore`, `.gitattributes`
 - GitHub Actions workflows
 - Editor configs
 
-### 📚 Repository Size Guidelines
+### Guías de Tamaño del Repositorio
 
-| Size | Status | Action |
+| Tamaño | Estado | Acción |
 |------|--------|--------|
-| < 50 MB | ✅ Perfect | Keep it up! |
-| 50-200 MB | ⚠️ OK | Be cautious |
-| 200-500 MB | 🟡 Large | Review what's included |
-| > 500 MB | 🔴 Too Large | Remove large files immediately |
+| < 50 MB | Perfecto | Sigue así! |
+| 50-200 MB | OK | Ten cuidado |
+| 200-500 MB | Grande | Revisa qué está incluido |
+| > 500 MB | Demasiado Grande | Elimina archivos grandes inmediatamente |
 
-**Current repo:** ~178 MB ✅
+**Repo actual:** ~178 MB
 
-### 🤝 Questions?
+### Preguntas?
 
-If you're unsure whether a file should be committed:
+Si no estás seguro si un archivo debe ser commiteado:
 
-1. Check the size: `ls -lh your-file`
-2. If > 10 MB → **Use GitHub Releases**
-3. If < 10 MB → Ask in PR/Slack
+1. Revisa el tamaño: `ls -lh tu-archivo`
+2. Si > 10 MB → **Usa GitHub Releases**
+3. Si < 10 MB → Pregunta en PR/Slack
 
-### 📖 Resources
+### Recursos
 
-- [GitHub Release Documentation](https://docs.github.com/en/repositories/releasing-projects-on-github)
-- [Git LFS Guide](https://git-lfs.github.com/) (alternative for large files)
-- [.gitignore best practices](https://git-scm.com/docs/gitignore)
+- [Documentación de GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github)
+- [Guía de Git LFS](https://git-lfs.github.com/) (alternativa para archivos grandes)
+- [Mejores prácticas de .gitignore](https://git-scm.com/docs/gitignore)
 
 ---
 
-**Remember:** Keep the repo lean = Fast clones = Happy team! 🚀
+**Recuerda:** Repo liviano = Clones rápidos = Equipo feliz!

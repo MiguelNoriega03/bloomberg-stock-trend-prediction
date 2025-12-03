@@ -9,22 +9,22 @@ from src.constants import CRUDE_DATASETS_DIR, DATASETS_DIR
 
 
 class DatasetAnalyzer:
-    """Analyze stock datasets to understand distributions, correlations, and patterns."""
+    """Analizar datasets de acciones para entender distribuciones, correlaciones y patrones."""
     
     def __init__(self, df: pd.DataFrame, target_ticker: str):
         """
-        Initialize analyzer with processed dataset.
+        Inicializar analizador con dataset procesado.
         
         Args:
-            df: DataFrame with features and date column
-            target_ticker: Target stock ticker (e.g., 'MSFT')
+            df: DataFrame con features y columna de fecha
+            target_ticker: Ticker de acción objetivo (ej: 'MSFT')
         """
         self.df = df.copy()
         self.target_ticker = target_ticker
         self.target_col = f"{target_ticker}_PX_LAST"
         
     def analyze_price_fluctuation(self, window: int = 20) -> dict[str, float]:
-        """Analyze price volatility and fluctuation patterns."""
+        """Analizar volatilidad de precio y patrones de fluctuación."""
         returns = self.df[self.target_col].pct_change() * 100
         
         stats = {
@@ -41,7 +41,7 @@ class DatasetAnalyzer:
         return stats
     
     def analyze_label_distribution(self, return_bins: list[float], horizon: int = 10) -> pd.DataFrame:
-        """Analyze the distribution of return labels."""
+        """Analizar la distribución de etiquetas de retorno."""
         future_return = self.df[self.target_col].pct_change(horizon).shift(-horizon) * 100
         labels = pd.cut(future_return, bins=return_bins, labels=False)
         
