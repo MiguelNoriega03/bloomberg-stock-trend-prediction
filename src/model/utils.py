@@ -252,7 +252,7 @@ def evaluar_modelo(
     Args:
         model: Modelo entrenado
         X_test: Datos de prueba
-        y_test: Etiquetas de prueba (codificacion one-hot)
+        y_test: Etiquetas de prueba (codificacion one-hot o indices de clase)
         return_bins: Bordes de bins para interpretacion
         save_dir: Directorio para guardar graficos
         
@@ -269,7 +269,14 @@ def evaluar_modelo(
     
     # Convertir a tensores
     X_tensor = torch.FloatTensor(X_test)
-    y_indices = np.argmax(y_test, axis=1)
+    
+    # Manejar one-hot o indices de clase
+    if y_test.ndim > 1 and y_test.shape[1] > 1:
+        # One-hot encoding
+        y_indices = np.argmax(y_test, axis=1)
+    else:
+        # Indices de clase
+        y_indices = y_test.flatten()
     
     # Predecir
     model.eval()
