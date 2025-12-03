@@ -211,21 +211,38 @@ __marimo__/
 datasets/
 crude-datasets/
 
-
 # MacOs
 .DS_Store
-
 
 # Any jupyter notebook file
 *.ipynb
 
-
-# Training checkpoints
+# Training checkpoints and models
 checkpoints/
+*.ckpt
+*.pth
+*.pt
+*.h5
+*.pb
+*.onnx
 
 # Logs
 logs/
+*.log
+training_output.log
 
+# Large numpy arrays
+*.npy
+*.npz
 
 # Models
 pretrained_models/
+
+# Excel and large data files
+*.xlsx
+*.xls
+*.xlsm
+
+# CSV files (if large)
+# Uncomment if you want to ignore all CSVs:
+# *.csv
