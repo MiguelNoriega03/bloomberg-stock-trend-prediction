@@ -50,14 +50,14 @@ def find_balanced_bins(
     # Eliminar valores NaN
     forward_returns = forward_returns.dropna()
     
-    print(f"Total samples: {len(forward_returns)}")
-    print(f"Return range: [{forward_returns.min():.2f}%, {forward_returns.max():.2f}%]")
-    print(f"Mean return: {forward_returns.mean():.2f}%")
-    print(f"Median return: {forward_returns.median():.2f}%\n")
+    print(f"Total de muestras: {len(forward_returns)}")
+    print(f"Rango de retorno: [{forward_returns.min():.2f}%, {forward_returns.max():.2f}%]")
+    print(f"Retorno promedio: {forward_returns.mean():.2f}%")
+    print(f"Retorno mediano: {forward_returns.median():.2f}%\n")
     
-    # Method 1: Equal-frequency bins (quantiles)
+    # Método 1: Bins de frecuencia igual (cuantiles)
     print("=" * 80)
-    print("METHOD 1: Quantile-based (equal frequency per bin)")
+    print("MÉTODO 1: Basado en cuantiles (frecuencia igual por bin)")
     print("=" * 80)
     
     # Create quantiles (n_bins-1 edges, excluding -inf and inf)
@@ -68,14 +68,14 @@ def find_balanced_bins(
     # Add -inf and inf
     quantile_bins = [-np.inf] + bin_edges[1:-1].tolist() + [np.inf]
     
-    print(f"\nQuantile bins ({n_bins} bins):")
+    print(f"\nBins de cuantiles ({n_bins} bins):")
     print([f"{x:.2f}" if not np.isinf(x) else ("inf" if x > 0 else "-inf") for x in quantile_bins])
     
-    # Test distribution
+    # Probar distribución
     labels = pd.cut(forward_returns, bins=quantile_bins, labels=False)
     dist = labels.value_counts().sort_index()
     
-    print("\nDistribution:")
+    print("\nDistribución:")
     for i, count in dist.items():
         pct = count / len(labels) * 100
         bin_start = quantile_bins[int(i)]
@@ -87,9 +87,9 @@ def find_balanced_bins(
               f"  Bin {int(i):2d}: {count:5d} samples ({pct:5.2f}%) | "
               f"[{bin_start:>7.2f}%, {'inf':>7s}%]")
     
-    # Method 2: Symmetric bins around 0
+    # Método 2: Bins simétricos alrededor de 0
     print("\n" + "=" * 80)
-    print("METHOD 2: Symmetric around 0")
+    print("MÉTODO 2: Simétrico alrededor de 0")
     print("=" * 80)
     
     # Find symmetric percentiles
@@ -108,14 +108,14 @@ def find_balanced_bins(
         [np.inf]
     )
     
-    print(f"\nSymmetric bins ({len(symmetric_bins) - 1} bins):")
+    print(f"\nBins simétricos ({len(symmetric_bins) - 1} bins):")
     print([f"{x:.2f}" if not np.isinf(x) else ("inf" if x > 0 else "-inf") for x in symmetric_bins])
     
-    # Test distribution
+    # Probar distribución
     labels_sym = pd.cut(forward_returns, bins=symmetric_bins, labels=False)
     dist_sym = labels_sym.value_counts().sort_index()
     
-    print("\nDistribution:")
+    print("\nDistribución:")
     for i, count in dist_sym.items():
         pct = count / len(labels_sym) * 100
         bin_start = symmetric_bins[int(i)]
@@ -128,22 +128,22 @@ def find_balanced_bins(
               f"[{bin_start:>7.2f}%, {'inf':>7s}%]")
     
     print("\n" + "=" * 80)
-    print("RECOMMENDATION:")
+    print("RECOMENDACIÓN:")
     print("=" * 80)
-    print("\nFor neural networks, quantile-based bins (Method 1) are usually better")
-    print("because they ensure equal training samples per class.")
-    print("\nCopy-paste for pipeline.py:")
+    print("\nPara redes neuronales, bins basados en cuantiles (Método 1) son usualmente mejores")
+    print("porque aseguran muestras de entrenamiento iguales por clase.")
+    print("\nCopiar-pegar para pipeline.py:")
     print(f"return_bins = {quantile_bins}")
     
     return quantile_bins
 
 
 if __name__ == "__main__":
-    # Find balanced bins
+    # Encontrar bins balanceados
     balanced_bins = find_balanced_bins(
         target_ticker="MSFT",
         horizon=10,
-        n_bins=13,  # Same as current setup
+        n_bins=13,  # Igual que la configuración actual
         start_date="2000-01-03",
         end_date="2025-11-20"
     )
