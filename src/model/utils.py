@@ -41,9 +41,38 @@ def cargar_modelo(checkpoint_path: str | Path) -> CNNBiLSTMModel:
         
     Returns:
         Modelo cargado
+    
+    Nota:
+        PyTorch 2.6+ cambió weights_only=True por defecto.
+        Lightning checkpoints contienen objetos Python que requieren weights_only=False.
+        Solo usar con checkpoints confiables.
     """
-    model = CNNBiLSTMModel.load_from_checkpoint(checkpoint_path)
+    import torch
+    import inspect
+    from src.model.config import ModelConfig
+    
+    # Cargar checkpoint con weights_only=False (necesario para Lightning)
+    checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=False)
+    
+    # Extraer hiperparámetros y filtrar solo los válidos para ModelConfig
+    hparams = checkpoint.get('hyper_parameters', {})
+    
+    # Obtener parámetros válidos de ModelConfig
+    valid_params = set(inspect.signature(ModelConfig.__init__).parameters.keys()) - {'self'}
+    
+    # Filtrar solo parámetros válidos
+    filtered_hparams = {k: v for k, v in hparams.items() if k in valid_params}
+    
+    # Crear config desde hiperparámetros filtrados
+    config = ModelConfig(**filtered_hparams)
+    
+    # Crear modelo
+    model = CNNBiLSTMModel(config)
+    
+    # Cargar pesos (con strict=False para permitir arquitecturas diferentes)
+    model.load_state_dict(checkpoint['state_dict'], strict=False)
     model.eval()
+    
     return model
 
 
