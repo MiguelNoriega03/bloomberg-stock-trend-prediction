@@ -1,3 +1,11 @@
+# ========================================
+# CRITICAL: DO NOT COMMIT LARGE FILES
+# ========================================
+# This repo should stay < 200 MB
+# Share trained models via GitHub Releases
+# See: CONTRIBUTING.md for guidelines
+# ========================================
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

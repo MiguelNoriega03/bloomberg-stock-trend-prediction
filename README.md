@@ -24,6 +24,88 @@ pip install -r requirements.txt
 
 ---
 
+## 🚀 Using the Pre-trained Model (Recommended)
+
+**The model is already trained and ready to use!** Download the pre-trained weights from GitHub Releases instead of training from scratch.
+
+### Step 1: Download Pre-trained Model
+
+Download the model from [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases):
+
+```bash
+# Create checkpoints directory
+mkdir -p src/model/checkpoints
+
+# Download latest model (v2.0)
+curl -L -o model.tar.gz \
+  https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases/download/v2.0/best-model-v2.0.tar.gz
+
+# Extract to checkpoints folder
+tar -xzf model.tar.gz -C src/model/checkpoints/
+
+# Clean up
+rm model.tar.gz
+
+# Verify installation
+ls -lh src/model/checkpoints/*.ckpt
+```
+
+**Or download manually:**
+1. Go to [Releases page](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+2. Download `best-model-v2.0.tar.gz` (~30 MB compressed)
+3. Extract to `src/model/checkpoints/`
+
+### Step 2: Load and Use Model
+
+```python
+from src.model.utils import load_model
+import numpy as np
+
+# Load pre-trained model
+model = load_model("src/model/checkpoints/best-epoch=99.ckpt")
+
+# Load test data (or your own data)
+X_test = np.load("datasets/npy/test_X.npy")
+y_test = np.load("datasets/npy/test_y.npy")
+
+# Make predictions
+predictions = model.predict(X_test)
+predicted_classes = predictions.argmax(axis=1)
+
+print(f"Predicted trend: {'Alcista 📈' if predicted_classes[0] == 1 else 'Bajista 📉'}")
+print(f"Confidence: {predictions[0].max():.2%}")
+```
+
+### Model Performance (v2.0 - Binary Classification)
+
+| Metric | Value |
+|--------|-------|
+| **Test Accuracy** | 85.67% ✅ |
+| **Validation Accuracy** | 85.67% |
+| **F1 Score** | 0.857 |
+| **Parameters** | 7.7M (~88 MB uncompressed) |
+| **Architecture** | CNN-BiLSTM + Attention |
+| **Training Data** | MSFT (2020-2025) |
+| **Prediction Horizon** | 5 days forward |
+| **Classes** | Binary (Bajista/Alcista) |
+
+### When to Use Pre-trained Model
+
+✅ **Use the pre-trained model when:**
+- Making predictions on MSFT stock data
+- Evaluating model performance
+- Building a trading application/dashboard
+- Quick prototyping or demos
+- You don't have Bloomberg data access
+
+⚠️ **Retrain the model when:**
+- You have updated/new Bloomberg data
+- You want to predict different stocks (AAPL, NVDA, etc.)
+- You need different prediction horizons (10 days, 30 days)
+- You want to experiment with hyperparameters
+
+---
+
 ## Dataset Preprocessing
 
 ### Complete Pipeline (Recommended)
@@ -235,7 +317,11 @@ The pipeline automatically:
 
 ---
 
-## Model Training
+## 🔧 Model Training (Optional - Advanced Users Only)
+
+> **⚠️ IMPORTANT:** The pre-trained model is already available via [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases). You only need to train if you have new data or want to experiment with different configurations.
+
+> **⚠️ DO NOT COMMIT MODEL CHECKPOINTS:** Model files are large (~88 MB) and excluded from Git. Always use GitHub Releases to share trained models.
 
 ### CNN-BiLSTM Architecture
 
@@ -251,22 +337,27 @@ The model implements a hybrid deep learning architecture:
    - Dropout (0.2)
 3. **Attention Mechanism**: Focus on important time steps
 4. **Dense Layers**: Classification head
-   - 64 units → 12 classes (softmax)
+   - 64 units → 2 classes (sigmoid for binary classification)
 
-**Input:** `(batch, 60, 237)` - 60 days of 237 features
-**Output:** `(batch, 12)` - Probabilities for 12 return bins
+**Input:** `(batch, 30, 50)` - 30 days of 50 selected features
+**Output:** `(batch, 2)` - Probabilities for Bajista/Alcista
 
 ### Training the Model
 
 ```bash
 # Train model with default configuration
-uv run python -m model.train
+uv run python -m src.model.train
 ```
 
 **Training Features:**
 
-- Automatic train/val/test split (70%/15%/10%)
-- 5 samples reserved for local testing
+- Automatic train/val/test split (70%/15%/15%)
+- Mixed precision training (FP16)
+- Early stopping (patience=15)
+- Learning rate scheduling (ReduceLROnPlateau)
+- Gradient clipping
+- TensorBoard logging
+- Checkpointing every 10 epochs
 - Mixed precision training (FP16)
 - Early stopping (patience=15)
 - Learning rate scheduling (ReduceLROnPlateau)
@@ -336,7 +427,46 @@ print(f"Expected return: {prediction['interpretation']}")
 
 ---
 
-## Development
+## 👥 Contributing
+
+**⚠️ IMPORTANT FOR CONTRIBUTORS:**
+
+### Large Files Policy
+
+**DO NOT commit large files to Git!** This keeps the repository lightweight and fast for everyone.
+
+❌ **Never commit:**
+- Model checkpoints (`*.ckpt`, `*.pth`) - ~88 MB each
+- Dataset files (`*.npy`, `*.csv`) - hundreds of MB
+- Logs and training outputs
+- Anything in `datasets/`, `checkpoints/`, `logs/`
+
+✅ **Instead:**
+- Share trained models via [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+- Use the script: `./scripts/prepare_release.sh` to package models
+- Keep the repo < 200 MB (currently ~178 MB)
+
+### Before Creating a PR
+
+```bash
+# 1. Check repository size
+du -sh .git
+# Should be < 200 MB. If > 500 MB, you committed large files!
+
+# 2. Verify large files are ignored
+git check-ignore datasets/ src/model/checkpoints/*.ckpt
+# Should confirm they're ignored
+
+# 3. Check what you're committing
+git status
+# Make sure no .ckpt, .npy, or dataset files appear!
+```
+
+**See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.**
+
+---
+
+## 🔧 Development
 
 ```bash
 # Add new dependency
@@ -347,4 +477,25 @@ uv remove package_name
 
 # Generate requirements.txt
 uv pip freeze > requirements.txt
+
+# Prepare model for release
+./scripts/prepare_release.sh
 ```
+
+---
+
+## 📄 License
+
+MIT License - see [LICENSE](LICENSE) file for details.
+
+---
+
+## 📚 Additional Resources
+
+- **Model Downloads:** [GitHub Releases](https://github.com/MiguelNoriega03/bloomberg-stock-trend-prediction/releases)
+- **Contributing Guidelines:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Project Changelog:** [CHANGELOG.md](CHANGELOG.md)
+
+---
+
+**Made with ❤️ using PyTorch Lightning + Bloomberg Terminal Data**
