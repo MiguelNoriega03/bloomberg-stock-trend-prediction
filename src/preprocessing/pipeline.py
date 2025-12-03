@@ -1,4 +1,4 @@
-"""Complete preprocessing pipeline: Excel → CSV → Dataset."""
+"""Pipeline completo de preprocesamiento: Excel → CSV → Dataset."""
 
 import numpy as np
 from pathlib import Path
@@ -9,7 +9,7 @@ from src.preprocessing.csv_feature_freq_analyzer import FeatureFrequencyAnalyzer
 from src.preprocessing.stock_dataset_builder import StockDatasetBuilder
 
 
-def run_preprocessing(
+def ejecutar_preprocesamiento(
     target_ticker: str = "MSFT",
     sequence_length: int = 60,
     horizon: int = 10,
@@ -22,35 +22,35 @@ def run_preprocessing(
     feature_columns: list[str] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
-    Run complete preprocessing pipeline.
+    Ejecutar pipeline completo de preprocesamiento.
     """
     if return_bins is None:
         return_bins = [-np.inf, -10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10, np.inf]
     
     print(f"\n{'='*80}")
-    print(f"PREPROCESSING: {target_ticker} | {sequence_length}d seq | {horizon}d horizon")
+    print(f"PREPROCESAMIENTO: {target_ticker} | {sequence_length}d seq | {horizon}d horizonte")
     print(f"{'='*80}\n")
     
-    # Parse Excel → CSV
+    # Parsear Excel → CSV
     if not skip_excel_parsing:
-        print("1. Parsing Excel...")
+        print("1. Parseando Excel...")
         combiner = DatasetCombiner()
         excel = combiner.get_latest_excel()
         parser = BloombergExcelParser(header_row=4, search_start_col=3)
         parser.process_workbook(excel, CRUDE_DATASETS_DIR, ignore_sheets={"META", "GOOG"})
         combiner.combine_csvs()
-        print("CSV files created\n")
+        print("Archivos CSV creados\n")
     
-    # Analyze features
+    # Analizar features
     if analyze_features:
-        print("2. Analyzing features...")
+        print("2. Analizando features...")
         analyzer = FeatureFrequencyAnalyzer()
         csv_files = [f for f in CRUDE_DATASETS_DIR.glob("*.csv") if f.name != "CRUDE.csv"]
         analyzer.run_analysis(csv_files, DATASETS_DIR / "analysis", print_results=True)
-        print("Analysis complete\n")
+        print("Analisis completo\n")
     
-    # Build dataset
-    print("3. Building dataset...")
+    # Construir dataset
+    print("3. Construyendo dataset...")
     builder = StockDatasetBuilder(
         sequence_length=sequence_length,
         horizon=horizon,
@@ -61,13 +61,12 @@ def run_preprocessing(
     )
     X, y = builder.build(target_ticker, visualize=False, analyze=analyze_data)
     builder.save_dataset(f"{target_ticker.lower()}_{horizon}day_prediction")
-    print("Dataset building complete\n")
+    print("Construccion de dataset completa\n")
     
     return X, y
 
 
 if __name__ == "__main__":
-    # bins = [-np.inf, -10, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10, np.inf]
     balanced_bins = [-np.inf, -6.2, -3.8, -2.2, -1, -0.2, 0.6, 1.4, 2.3, 3.3, 4.6, 6.7, np.inf]
     start_date = "2000-01-03"
     end_date = "2025-11-20"
@@ -80,7 +79,7 @@ if __name__ == "__main__":
         "INDICATORS_*"
     ]
 
-    X, y = run_preprocessing(
+    X, y = ejecutar_preprocesamiento(
         target_ticker="MSFT",
         sequence_length=60,
         horizon=10,

@@ -1,5 +1,5 @@
 def main():
-    print("Hello from bloomberg-stock-trend-prediction!")
+    print("Hola desde bloomberg-stock-trend-prediction!")
 
 
 if __name__ == "__main__":
