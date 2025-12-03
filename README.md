@@ -55,25 +55,28 @@ ls -lh src/model/checkpoints/*.ckpt
 2. Download `best-model-v2.0.tar.gz` (~30 MB compressed)
 3. Extract to `src/model/checkpoints/`
 
+> **📝 Note:** If the release is not yet published, you'll need to train the model yourself (see "Model Training" section below) or contact the repository maintainers for access to the pre-trained weights.
+
 ### Step 2: Load and Use Model
 
 ```python
 from src.model.utils import load_model
 import numpy as np
 
-# Load pre-trained model
-model = load_model("src/model/checkpoints/best-epoch=99.ckpt")
+# Load pre-trained model (downloaded from GitHub Releases)
+model = load_model("src/model/checkpoints/best-model-v2.0.ckpt")
 
-# Load test data (or your own data)
-X_test = np.load("datasets/npy/test_X.npy")
-y_test = np.load("datasets/npy/test_y.npy")
+# Example: Create sample input (30 days, 50 features)
+# In production, replace with your actual preprocessed data
+X_sample = np.random.randn(1, 30, 50)
 
 # Make predictions
-predictions = model.predict(X_test)
-predicted_classes = predictions.argmax(axis=1)
+predictions = model.predict(X_sample)
+predicted_class = predictions.argmax(axis=1)[0]
+confidence = predictions[0].max()
 
-print(f"Predicted trend: {'Alcista 📈' if predicted_classes[0] == 1 else 'Bajista 📉'}")
-print(f"Confidence: {predictions[0].max():.2%}")
+print(f"Predicted trend: {'Alcista 📈' if predicted_class == 1 else 'Bajista 📉'}")
+print(f"Confidence: {confidence:.2%}")
 ```
 
 ### Model Performance (v2.0 - Binary Classification)

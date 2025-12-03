@@ -35,9 +35,9 @@ tar -czf "$RELEASE_DIR/$OUTPUT_NAME" -C src/model/checkpoints "$CHECKPOINT_NAME"
 # Rename inside the tar to a simpler name
 cd $RELEASE_DIR
 tar -xzf "$OUTPUT_NAME"
-mv "$CHECKPOINT_NAME" "best-epoch=99.ckpt" 2>/dev/null || true
-tar -czf "$OUTPUT_NAME" "best-epoch=99.ckpt"
-rm "best-epoch=99.ckpt"
+mv "$CHECKPOINT_NAME" "best-model-v2.0.ckpt" 2>/dev/null || true
+tar -czf "$OUTPUT_NAME" "best-model-v2.0.ckpt"
+rm "best-model-v2.0.ckpt"
 cd ..
 
 COMPRESSED_SIZE=$(du -h "$RELEASE_DIR/$OUTPUT_NAME" | cut -f1)
@@ -107,7 +107,7 @@ from src.model.utils import load_model
 import numpy as np
 
 # Load model
-model = load_model("src/model/checkpoints/best-epoch=99.ckpt")
+model = load_model("src/model/checkpoints/best-model-v2.0.ckpt")
 
 # Make predictions
 X_sample = np.random.randn(1, 30, 50)  # Your data
@@ -127,7 +127,7 @@ print(f"Prediction: {'Alcista 📈' if predictions.argmax() == 1 else 'Bajista �
 
 ## 📄 Files Included
 
-- \`best-epoch=99.ckpt\` - Full model checkpoint with weights and optimizer state
+- \`best-model-v2.0.ckpt\` - Full model checkpoint with weights and optimizer state
 
 ## 🔗 Repository
 
